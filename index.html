@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#17324d" />
+    <meta name="description" content="手機友善的個人消費觀察簿" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>我的消費觀察簿</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">看清楚錢去了哪裡</p>
+        <h1>我的消費觀察簿</h1>
+      </div>
+      <button class="icon-button" id="openSettings" aria-label="開啟設定">⚙</button>
+    </header>
+
+    <main>
+      <section class="summary" aria-label="本月摘要">
+        <div class="month-row">
+          <div>
+            <span class="label">觀察月份</span>
+            <input type="month" id="viewMonth" />
+          </div>
+          <span class="privacy-pill">資料只存在此裝置</span>
+        </div>
+
+        <div class="summary-grid">
+          <article class="metric">
+            <span>本月消費</span>
+            <strong id="monthSpending">HK$0</strong>
+            <small id="spendingHint">目標 ≤ HK$10,000</small>
+          </article>
+          <article class="metric">
+            <span>儲蓄＋投資</span>
+            <strong id="monthSaving">HK$0</strong>
+            <small id="savingHint">目標 ≥ HK$6,000</small>
+          </article>
+          <article class="metric wide">
+            <div>
+              <span>月底未分配</span>
+              <strong id="monthBalance">HK$19,000</strong>
+            </div>
+            <div class="progress-copy">
+              <span>儲蓄投資率</span>
+              <strong id="savingRate">0%</strong>
+            </div>
+            <div class="progress-track"><div id="savingProgress"></div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="card entry-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">快速記一筆</p>
+            <h2>新增記錄</h2>
+          </div>
+          <button class="text-button" id="resetForm" type="button">清除</button>
+        </div>
+
+        <form id="expenseForm">
+          <div class="form-grid">
+            <label>
+              日期
+              <input id="date" type="date" required />
+            </label>
+            <label>
+              用途類型
+              <select id="purpose" required>
+                <option value="必要生活">必要生活</option>
+                <option value="想要／享受">想要／享受</option>
+                <option value="投資">投資</option>
+                <option value="儲蓄">儲蓄</option>
+              </select>
+            </label>
+            <label>
+              分類
+              <select id="category" required></select>
+            </label>
+            <label>
+              內容／商戶
+              <input id="merchant" type="text" maxlength="60" placeholder="例如：午餐、超市" />
+            </label>
+            <label>
+              付款方式
+              <select id="payment" required>
+                <option>電子錢包／電子支付</option>
+                <option>信用卡</option>
+                <option>扣賬卡</option>
+                <option>轉數快／銀行轉賬</option>
+                <option>現金</option>
+                <option>其他</option>
+              </select>
+            </label>
+            <label>
+              結算貨幣
+              <select id="currency">
+                <option value="HKD">港幣 HKD</option>
+                <option value="CNY">人民幣 CNY</option>
+              </select>
+            </label>
+            <label>
+              原幣金額
+              <input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="0.00" />
+            </label>
+            <label id="rateField" class="hidden">
+              1 CNY = ? HKD
+              <div class="rate-input-row">
+                <input id="exchangeRate" type="number" min="0.0001" step="0.0001" inputmode="decimal" />
+                <button id="refreshRate" class="small-button" type="button">更新</button>
+              </div>
+            </label>
+          </div>
+
+          <div id="conversionBox" class="conversion hidden">
+            <div>
+              <span>折算港幣</span>
+              <strong id="convertedAmount">HK$0.00</strong>
+            </div>
+            <small id="rateStatus">正在取得參考匯率…</small>
+          </div>
+
+          <label class="full-width">
+            備註（選填）
+            <input id="note" type="text" maxlength="100" placeholder="例如：和朋友聚餐" />
+          </label>
+          <button class="primary-button" type="submit">儲存這筆記錄</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">本月習慣</p>
+            <h2>錢去了哪裡</h2>
+          </div>
+        </div>
+        <div id="breakdown" class="breakdown"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">可隨時修改或刪除</p>
+            <h2>最近記錄</h2>
+          </div>
+          <button class="text-button" id="exportCsv" type="button">匯出 CSV</button>
+        </div>
+        <div id="emptyState" class="empty-state">
+          <span>🧾</span>
+          <p>還沒有記錄。先記下今天第一筆消費吧。</p>
+        </div>
+        <div id="transactionList" class="transaction-list"></div>
+      </section>
+
+      <p class="source-note">
+        人民幣匯率使用 Frankfurter 的每日參考匯率；實際信用卡或支付平台結算價可能包含差價及手續費。
+      </p>
+    </main>
+
+    <dialog id="settingsDialog">
+      <form method="dialog" class="dialog-card" id="settingsForm">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">你的參考框架</p>
+            <h2>每月設定</h2>
+          </div>
+          <button class="icon-button" value="cancel" aria-label="關閉">×</button>
+        </div>
+        <label>每月到手收入 <input id="incomeSetting" type="number" min="0" step="100" /></label>
+        <label>每月花費上限 <input id="spendingSetting" type="number" min="0" step="100" /></label>
+        <label>每月儲蓄＋投資目標 <input id="savingSetting" type="number" min="0" step="100" /></label>
+        <button class="primary-button" value="default">儲存設定</button>
+        <button class="danger-button" id="clearAll" type="button">清除所有記錄</button>
+      </form>
+    </dialog>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

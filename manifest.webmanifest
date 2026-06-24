@@ -1,0 +1,10 @@
+{
+  "name": "我的消費觀察簿",
+  "short_name": "消費觀察",
+  "description": "手機友善的個人記帳及消費習慣觀察工具",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#17324d",
+  "lang": "zh-Hant"
+}

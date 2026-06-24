@@ -33,6 +33,7 @@ let settings = {
 };
 let editingId = null;
 let rateRequestId = 0;
+let suppressDataEvent = false;
 
 function money(value, decimals = 0) {
   return new Intl.NumberFormat("zh-HK", {
@@ -43,6 +44,11 @@ function money(value, decimals = 0) {
 
 function saveTransactions() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+  notifyDataChanged();
+}
+
+function notifyDataChanged() {
+  if (!suppressDataEvent) window.dispatchEvent(new CustomEvent("expense-data-changed"));
 }
 
 function toast(message) {
@@ -270,6 +276,7 @@ $("settingsForm").addEventListener("submit", () => {
     savingTarget: Number($("savingSetting").value)
   };
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  notifyDataChanged();
   render();
   toast("設定已更新");
 });
@@ -287,6 +294,30 @@ populateCategories();
 $("viewMonth").value = localDate().slice(0, 7);
 setDefaultForm();
 render();
+
+window.expenseObserver = {
+  getData() {
+    return {
+      transactions: JSON.parse(JSON.stringify(transactions)),
+      settings: { ...settings }
+    };
+  },
+  applyCloudData(data) {
+    suppressDataEvent = true;
+    transactions = Array.isArray(data?.transactions) ? data.transactions : [];
+    settings = {
+      income: 19000,
+      spendingTarget: 10000,
+      savingTarget: 6000,
+      ...(data?.settings || {})
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    suppressDataEvent = false;
+    render();
+  },
+  toast
+};
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("service-worker.js").catch(() => {});

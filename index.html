@@ -15,7 +15,10 @@
         <p class="eyebrow">看清楚錢去了哪裡</p>
         <h1>我的消費觀察簿</h1>
       </div>
-      <button class="icon-button" id="openSettings" aria-label="開啟設定">⚙</button>
+      <div class="header-actions">
+        <button class="auth-button" id="authButton" type="button">Google登入</button>
+        <button class="icon-button" id="openSettings" aria-label="開啟設定">⚙</button>
+      </div>
     </header>
 
     <main>
@@ -25,7 +28,7 @@
             <span class="label">觀察月份</span>
             <input type="month" id="viewMonth" />
           </div>
-          <span class="privacy-pill">資料只存在此裝置</span>
+          <span class="privacy-pill" id="cloudStatus">尚未登入 · 僅儲存在此裝置</span>
         </div>
 
         <div class="summary-grid">
@@ -181,5 +184,6 @@
 
     <div id="toast" role="status" aria-live="polite"></div>
     <script src="app.js"></script>
+    <script type="module" src="firebase-sync.js"></script>
   </body>
 </html>

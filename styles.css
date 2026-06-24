@@ -70,6 +70,27 @@ main {
   gap: 12px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.auth-button {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 12px;
+  background: rgba(255,255,255,.1);
+  color: white;
+  font-size: .78rem;
+  font-weight: 800;
+}
+.auth-button.signed-in {
+  border-color: rgba(126,208,201,.45);
+  background: rgba(126,208,201,.16);
+  color: #c8fff9;
+}
+
 .label { display: block; margin-bottom: 5px; color: #bcd3e4; font-size: .78rem; }
 #viewMonth {
   width: 150px;
@@ -284,5 +305,6 @@ dialog::backdrop { background: rgba(12, 28, 42, .65); backdrop-filter: blur(3px)
   .form-grid { grid-template-columns: 1fr 1fr; }
   .form-grid label:nth-child(4), .form-grid label:nth-child(5), #rateField { grid-column: 1 / -1; }
   .privacy-pill { display: none; }
+  .auth-button { max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .breakdown-row { grid-template-columns: 92px 1fr auto; }
 }
